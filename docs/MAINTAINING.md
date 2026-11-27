@@ -23,23 +23,32 @@ whose hash it knows.
 # 1. Confirm what happened
 .\lean.ps1 doctor
 
-# 2. Rebuild the backup from the updated client and re-patch in one step
+# 2. Rebuild the backup from the updated client and re-patch in one step.
+#    lean.ps1 install does this automatically when it detects the mismatch
+#    (see below); by hand it is:
 spicetify backup apply
 
-# 3. If step 2 failed because the backup is gone, reinstall Spotify, run it once,
-#    then create a new backup:
-spicetify backup
-
-# 4. Reapply everything
+# 3. Reapply everything
 .\lean.ps1 install
 
-# 5. Verify the UI, then re-audit selectors (below)
+# 4. Verify the UI, then re-audit selectors (below)
 ```
 
 `doctor` reports `Backup WARN backup <old> does not match Spotify <new>` for exactly this
 case, and `lean.ps1 install` now refreshes the backup itself: Spotify's updater leaves a
 clean `xpui.spa` behind, so `spicetify backup apply` is safe there. Run it by hand when
 the installer says the updater left no clean `xpui.spa`.
+
+**Before trusting any `backup apply`, check that the on-disk `Apps\xpui` is actually the
+new build.** The updater can stage `xpui.spa` without extracting it (it extracts on the
+next cold start), leaving the patched previous bundle in place. `spicetify backup` then
+copies patch markers into the clean reference and every later re-patch inherits them.
+Proof test: `Apps\xpui\index.html` must contain no `user.css`/`lean-ui` references. If it
+does, rebase first — kill Spotify, move `%APPDATA%\spicetify\Backup` aside, delete
+`Apps\xpui` and `Apps\login`, `Expand-Archive` the staged `xpui.spa`/`login.spa` over
+them (extract over a deleted directory, never in place: stale `Extensions\` and a
+deployed `user.css` survive an overwrite), assert the vanilla markers, then run
+`spicetify backup apply`.
 
 Do not run `spicetify clear` to "fix" a version mismatch unless you are prepared to
 reinstall Spotify. It deletes the only clean copy of the client.
