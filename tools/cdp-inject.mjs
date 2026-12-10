@@ -16,7 +16,8 @@ const remove = args.includes("--remove");
 const cssPath = args.find((a) => !a.startsWith("--")) || "theme/user.css";
 const css = remove ? "" : await readFile(cssPath, "utf8");
 
-const targets = await (await fetch("http://127.0.0.1:9222/json")).json();
+const port = process.env.CDP_PORT || "9222";
+const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
 const page = targets.find(
   (t) => t.type === "page" && String(t.url).includes("xpui.app.spotify.com"),
 );

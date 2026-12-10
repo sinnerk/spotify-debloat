@@ -10,7 +10,8 @@ import { writeFile } from "node:fs/promises";
 
 const output = process.argv[2] || "spotify.png";
 
-const targets = await (await fetch("http://127.0.0.1:9222/json")).json();
+const port = process.env.CDP_PORT || "9222";
+const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
 const page = targets.find(
   (t) => t.type === "page" && String(t.url).includes("xpui.app.spotify.com"),
 );

@@ -21,7 +21,14 @@ if (!expression.trim()) {
   process.exit(2);
 }
 
-const targets = await (await fetch("http://127.0.0.1:9222/json")).json();
+const portFlag = args.indexOf("--port");
+const port = portFlag >= 0 ? args[portFlag + 1] : (process.env.CDP_PORT || "9222");
+const exprArgs = args.filter((a, i) => !(portFlag >= 0 && (i === portFlag || i === portFlag + 1)));
+if (args[0] !== "--file") {
+  expression = exprArgs.join(" ");
+}
+
+const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
 const page = targets.find(
   (t) => t.type === "page" && String(t.url).includes("xpui.app.spotify.com"),
 );
