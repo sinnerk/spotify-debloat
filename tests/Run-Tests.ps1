@@ -428,7 +428,10 @@ function Invoke-ThemeSection {
     Assert-Match 'data-lean' $css 'debloat rules are gated on data-lean'
     Assert-Match ':root:not\(\[data-lean="0"\]\)' $css 'debloat rules can be switched off at runtime'
     foreach ($dead in @('Root__nav-bar', 'Root__main-view', 'main-trackList-row', 'main-card-card', 'main-shelf-shelf')) {
-        Assert-True ($css -notmatch [Regex]::Escape($dead)) ("user.css no longer references the dead 2022 class {0}" -f $dead)
+        # match the class as a whole token: 1.3.x still uses main-trackList-rowImage,
+        # main-trackList-rowTitle etc., which are live and must not trip this check
+        $deadPattern = '(?<![A-Za-z0-9_-])' + [Regex]::Escape($dead) + '(?![A-Za-z0-9_-])'
+        Assert-True ($css -notmatch $deadPattern) ("user.css no longer references the dead 2022 class {0}" -f $dead)
     }
     Assert-Match '--encore-corner-radius-base' $css 'Encore radius tokens are mapped'
     Assert-Match '--background-base' $css 'Encore background tokens are mapped'

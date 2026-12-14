@@ -1,9 +1,13 @@
 /*  spotify-debloat - Lean theme
     ------------------------------------------------------------------
     Design rules:
-      - one accent, no gradients (except a 6% header tint), no shadows
-      - no remote fonts, no images
-      - smaller radii and tighter spacing than stock Spotify
+      - Apple Music for Windows, rebuilt from the layout up:
+          * playback lives in the TOP bar (fixed, centered transport) - no bottom bar
+          * thin full-width progress line at the very top edge of the window
+          * sidebar reads as a list: small artwork rows, single-line labels
+          * flat silver/white canvas, hairline separators, no card chrome
+          * Apple-red actions: play button, selected items, accents
+      - local typography and album art only; no remote fonts or images
       - debloat rules are ON by default and can be switched off at
         runtime from the "Lean" button in the top bar (lean-ui.js)
 
@@ -26,26 +30,28 @@
 /*  ============================== TOKENS ============================== */
 
 :root {
-  --lean-radius: 10px;
-  --lean-radius-sm: 6px;
-  --lean-border: rgba(255, 255, 255, 0.07);
-  --lean-hover: rgba(255, 255, 255, 0.045);
+  --lean-radius: 12px;
+  --lean-radius-sm: 8px;
+  --lean-border: color-mix(in srgb, var(--spice-text) 10%, transparent);
+  --lean-hover: color-mix(in srgb, var(--spice-text) 6%, transparent);
+  --lean-press: color-mix(in srgb, var(--spice-text) 10%, transparent);
 
   --font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system,
     "Helvetica Neue", sans-serif;
 }
 
 /* Encore geometry: these tokens drive every rounded surface in the client,
-   so one change here re-shapes cards, buttons, menus, modals and rows. */
+   so one change here re-shapes cards, buttons, menus, modals and rows.
+   Apple rounds artwork ~8px and controls ~10px, never more. */
 :root {
-  --encore-corner-radius-smaller: 4px;
-  --encore-corner-radius-base: var(--lean-radius-sm);
-  --encore-corner-radius-larger: var(--lean-radius-sm);
-  --encore-corner-radius-larger-2: var(--lean-radius);
+  --encore-corner-radius-smaller: 5px;
+  --encore-corner-radius-base: 8px;
+  --encore-corner-radius-larger: 10px;
+  --encore-corner-radius-larger-2: 12px;
   --encore-corner-radius-larger-3: 14px;
 
   --radius-sm: var(--lean-radius-sm);
-  --radius-md: var(--lean-radius);
+  --radius-md: 10px;
   --radius-lg: 14px;
 }
 
@@ -67,13 +73,13 @@
 .encore-dark-theme {
   --background-base: var(--spice-main);
   --background-highlight: var(--spice-card);
-  --background-press: #050706;
+  --background-press: var(--spice-selected-row);
   --background-elevated-base: var(--spice-card);
-  --background-elevated-highlight: #18201d;
-  --background-elevated-press: #0f1412;
-  --background-tinted-base: rgba(255, 255, 255, 0.05);
-  --background-tinted-highlight: rgba(255, 255, 255, 0.08);
-  --background-tinted-press: rgba(255, 255, 255, 0.12);
+  --background-elevated-highlight: var(--spice-misc);
+  --background-elevated-press: var(--spice-selected-row);
+  --background-tinted-base: color-mix(in srgb, var(--spice-text) 5%, transparent);
+  --background-tinted-highlight: color-mix(in srgb, var(--spice-text) 8%, transparent);
+  --background-tinted-press: color-mix(in srgb, var(--spice-text) 12%, transparent);
 
   --text-base: var(--spice-text);
   --text-subdued: var(--spice-subtext);
@@ -86,12 +92,12 @@
   --essential-positive: var(--spice-button-active);
 
   --decorative-base: var(--spice-text);
-  --decorative-subdued: #2a332f;
+  --decorative-subdued: var(--spice-subtext);
 
   --color-text-primary: var(--spice-text);
   --color-text-secondary: var(--spice-subtext);
-  --color-text-tertiary: #6b7570;
-  --color-text-quaternary: #4a534f;
+  --color-text-tertiary: var(--spice-subtext);
+  --color-text-quaternary: var(--spice-subtext);
 
   --spice-main-elevated: var(--spice-card);
   --spice-highlight: var(--spice-selected-row);
@@ -109,7 +115,7 @@ body {
 }
 
 ::selection {
-  background: rgba(94, 231, 160, 0.25);
+  background: color-mix(in srgb, var(--spice-button) 22%, transparent);
   color: var(--spice-text);
 }
 
@@ -127,33 +133,56 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: color-mix(in srgb, var(--spice-text) 20%, transparent);
   border-radius: 8px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.26);
+  background: color-mix(in srgb, var(--spice-text) 32%, transparent);
 }
 .os-scrollbar-handle {
-  background: rgba(255, 255, 255, 0.14) !important;
+  background: color-mix(in srgb, var(--spice-text) 20%, transparent) !important;
   border-radius: 8px !important;
 }
 .os-scrollbar-handle:hover {
-  background: rgba(255, 255, 255, 0.26) !important;
+  background: color-mix(in srgb, var(--spice-text) 32%, transparent) !important;
 }
 .os-scrollbar-track {
   background: transparent !important;
 }
 
 /*  ============================== SHELL ============================== */
-/* Live 1.3.x hooks: #main, #global-nav-bar, #Desktop_LeftSidebar_Id,
-   aside[data-testid="now-playing-bar"], .main-view-container.             */
+/* Apple Music is a flat two-pane window: sidebar + content, one top bar.
+   No floating panels, no rounded app frames, hairline separators only.   */
 
 #main {
   background-color: var(--spice-main);
 }
 
 #Desktop_LeftSidebar_Id {
+  background: var(--spice-sidebar) !important;
+  background-color: var(--spice-sidebar) !important;
+  background-image: none !important;
+  border: none;
   border-right: 1px solid var(--lean-border);
+  border-radius: 0;
+  overflow: hidden;
+  /* Apple's sidebar is a fixed, narrow list column. */
+  --left-sidebar-width: 240px !important;
+  width: 240px !important;
+  min-width: 240px !important;
+}
+
+.Root__top-container {
+  --left-sidebar-width: 240px !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  column-gap: 0 !important;
+}
+
+/* the library panel paints --spice-main over the sidebar; make it inherit */
+.main-yourLibraryX-entryPoints,
+.main-yourLibraryX-libraryContainer {
+  background: transparent !important;
 }
 
 .main-view-container,
@@ -161,20 +190,112 @@ body {
   background-color: var(--spice-main);
 }
 
+/* Apple has no idle right rail: the collapsed peek strip is hidden entirely.
+   Opening lyrics/now-playing still expands the panel as an overlay. */
+.Root__right-sidebar .Root__right-sidebar-peek.Root__right-sidebar-collapsed {
+  display: none !important;
+}
+
+.main-view-container {
+  border: none;
+  border-radius: 0;
+}
+
+/* The player is gone from the bottom; content owns the whole column. */
+.main-view-container__scroll-node-child {
+  padding-bottom: 32px;
+}
+
 /*  ============================= TOP BAR ============================= */
-/* The global nav paints a scroll-driven colour wash over the page and can
-   blend with the entity artwork. Pin it flat instead.                     */
+/* One light toolbar: chevrons + search on the left, transport centered,
+   profile on the right. The bottom player becomes the centered transport. */
 
 #global-nav-bar,
 .main-topBar-background,
 .main-topBar-overlay {
-  background-color: var(--spice-main) !important;
+  background-color: color-mix(in srgb, var(--spice-main) 92%, transparent) !important;
   background-image: none !important;
   opacity: 1 !important;
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border-bottom: 1px solid var(--lean-border);
+}
+
+#global-nav-bar {
+  height: 56px !important;
 }
 
 .main-topBar-container {
   border-bottom: 1px solid transparent;
+}
+
+/* chevrons: small quiet circles */
+.main-globalNav-historyButtonsContainer {
+  gap: 4px;
+  padding-left: 6px;
+}
+
+.main-globalNav-historyButtonsContainer button {
+  border-radius: 50% !important;
+  width: 30px;
+  height: 30px;
+  color: var(--spice-text);
+  background: transparent;
+}
+
+.main-globalNav-historyButtonsContainer button:hover {
+  background-color: var(--lean-hover);
+}
+
+/* search: Apple parks a big soft field at the top-left, above the sidebar */
+.main-globalNav-searchSection {
+  position: absolute !important;
+  left: 64px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 280px;
+  max-width: 30vw;
+}
+
+/* Spotify's collapsed-search state shows a Home button before the field;
+   Apple has no Home button - drop it and let the field own the section */
+.main-globalNav-searchSection button[aria-label="Home"] {
+  display: none !important;
+}
+
+.main-globalNav-searchInputSection,
+.main-globalNav-searchInputWrapper {
+  width: 280px !important;
+  max-width: 30vw;
+}
+
+#global-nav-bar .main-globalNav-searchInputWrapper,
+.main-globalNav-searchInputWrapper {
+  border: 1px solid color-mix(in srgb, var(--spice-text) 8%, transparent);
+  border-radius: 10px;
+  height: 38px;
+  background-color: #f0f0f3 !important;
+  transition: background-color 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+}
+
+.main-globalNav-searchInputWrapper:focus-within,
+#global-nav-bar .main-globalNav-searchInputWrapper:focus-within {
+  border-color: color-mix(in srgb, var(--spice-button) 40%, transparent);
+  background-color: #ffffff !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--spice-button) 14%, transparent);
+}
+
+.main-globalNav-searchInputWrapper input {
+  color: var(--spice-text);
+}
+
+.main-globalNav-searchInputWrapper input::placeholder {
+  color: var(--spice-subtext);
+  opacity: 1;
+}
+
+.main-globalNav-searchInputWrapper svg {
+  color: var(--spice-subtext);
 }
 
 .main-globalNav-navLink {
@@ -184,9 +305,704 @@ body {
 .main-globalNav-contentRight,
 .main-actionButtons {
   gap: 4px;
+  padding-right: 6px;
 }
 
-/* Lean toggle, built by theme/lean-ui.js. */
+/*  ===================== TOP TRANSPORT (Apple player) ===================== */
+/* The bottom now-playing bar is detached from the grid and re-mounted as a
+   centered transport strip over the top bar. No transform is used, so the
+   fixed progress line inside it still anchors to the viewport.               */
+
+.Root__now-playing-bar {
+  min-height: 0 !important;
+  height: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+[data-testid="now-playing-bar"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: fit-content;
+  min-width: 0 !important;
+  max-width: 58vw;
+  height: 56px;
+  z-index: 9999;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+[data-testid="now-playing-bar"] .main-nowPlayingBar-nowPlayingBar {
+  height: 56px;
+  padding: 0 10px;
+  gap: 10px;
+  display: flex;
+  align-items: center;
+}
+
+/* --- left cell: Apple Music Windows shows no track text in the top bar;
+   the transport is controls only. Hiding the title cell also guarantees the
+   centered transport can never collide with the left search field at any
+   window width. --- */
+
+[data-testid="now-playing-bar"] .main-nowPlayingBar-left {
+  display: none !important;
+}
+
+[data-testid="now-playing-bar"] .main-nowPlayingBar-left [data-testid="cover-art-container"],
+[data-testid="now-playing-bar"] .main-nowPlayingBar-left [data-testid="cover-art-button"],
+[data-testid="now-playing-bar"] .main-nowPlayingBar-left [data-testid="cover-drop-target"],
+[data-testid="now-playing-bar"] .main-nowPlayingBar-left button[aria-label*="playlist"],
+[data-testid="now-playing-bar"] .main-nowPlayingBar-left button[aria-label*="Library"] {
+  display: none !important;
+}
+
+[data-testid="now-playing-bar"] [data-testid="now-playing-widget-v2"] a {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  max-width: 220px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+[data-testid="now-playing-bar"] [data-testid="now-playing-widget-v2"] a > * {
+  display: inline !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-testid="now-playing-bar"] [data-testid="now-playing-widget-v2"] a > *:first-child {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--spice-text);
+}
+
+[data-testid="now-playing-bar"] [data-testid="now-playing-widget-v2"] a > *:first-child::after {
+  content: " \2014 ";
+  font-weight: 400;
+  color: var(--spice-subtext);
+}
+
+[data-testid="now-playing-bar"] [data-testid="now-playing-widget-v2"] a > *:not(:first-child) {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--spice-subtext);
+}
+
+/* --- center cell: shuffle · prev · PLAY · next · repeat, inline --- */
+
+[data-testid="now-playing-bar"] .main-nowPlayingBar-center {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-testid="now-playing-bar"] .player-controls {
+  flex-direction: row;
+  align-items: center;
+  gap: 2px;
+}
+
+[data-testid="now-playing-bar"] .player-controls__buttons {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 2px;
+}
+
+[data-testid="now-playing-bar"] .player-controls__left,
+[data-testid="now-playing-bar"] .player-controls__right {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 2px;
+}
+
+[data-testid="now-playing-bar"] [data-testid="player-controls"] button {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  border-radius: 50% !important;
+  color: var(--spice-text);
+  background: transparent;
+  opacity: 0.85;
+}
+
+[data-testid="now-playing-bar"] [data-testid="player-controls"] button:hover {
+  background: var(--lean-hover);
+  opacity: 1;
+}
+
+[data-testid="now-playing-bar"] [data-testid="player-controls"] button svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Apple play/pause: solid red circle, white glyph */
+[data-testid="now-playing-bar"] button[data-testid="control-button-playpause"] {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  background-color: var(--spice-button) !important;
+  color: #ffffff !important;
+  border: 0;
+  border-radius: 50% !important;
+  opacity: 1;
+  box-shadow: none;
+}
+
+[data-testid="now-playing-bar"] button[data-testid="control-button-playpause"]:hover {
+  background-color: var(--spice-button-active) !important;
+}
+
+[data-testid="now-playing-bar"] button[data-testid="control-button-playpause"] svg {
+  color: #ffffff !important;
+  fill: currentColor !important;
+  width: 16px;
+  height: 16px;
+}
+
+/* Encore paints the pill on an inner span in the text color; clear it so
+   the red button background shows through. */
+[data-testid="now-playing-bar"] button[data-testid="control-button-playpause"] span {
+  background-color: transparent !important;
+  color: #ffffff !important;
+}
+
+/* --- the scrubber becomes the thin full-width line at the window edge --- */
+
+[data-testid="now-playing-bar"] [data-testid="playback-progressbar"] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100vw !important;
+  height: 2px !important;
+  z-index: 10000;
+  pointer-events: auto;
+}
+
+[data-testid="now-playing-bar"] [data-testid="progress-bar"] {
+  height: 2px !important;
+  width: 100% !important;
+}
+
+[data-testid="progress-bar-background"] {
+  background-color: color-mix(in srgb, var(--spice-text) 10%, transparent) !important;
+  border-radius: 0 !important;
+  height: 2px !important;
+}
+
+/* played portion of the top line: Apple red */
+[data-testid="now-playing-bar"] [data-testid="playback-progressbar"] [class*="fill"],
+[data-testid="now-playing-bar"] [data-testid="playback-progressbar"] [class*="Fill"] {
+  background-color: var(--spice-button) !important;
+}
+
+/* volume stays neutral gray, Apple-style */
+[data-testid="volume-bar"] [class*="fill"],
+[data-testid="volume-bar"] [class*="Fill"] {
+  background-color: color-mix(in srgb, var(--spice-text) 40%, transparent) !important;
+}
+
+[data-testid="now-playing-bar"] [data-testid="progress-bar-handle"] {
+  display: none !important;
+}
+
+[data-testid="now-playing-bar"] [data-testid="playback-position"],
+[data-testid="now-playing-bar"] [data-testid="playback-duration"] {
+  display: none !important;
+}
+
+/* --- right cell: lyrics · queue · volume --- */
+
+[data-testid="now-playing-bar"] .main-nowPlayingBar-right {
+  flex: 0 0 auto;
+}
+
+[data-testid="now-playing-bar"] .main-nowPlayingBar-extraControls {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 2px;
+}
+
+[data-testid="now-playing-bar"] .main-nowPlayingBar-extraControls button {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  border-radius: 50% !important;
+  color: var(--spice-text);
+  opacity: 0.85;
+}
+
+[data-testid="now-playing-bar"] .main-nowPlayingBar-extraControls button:hover {
+  background: var(--lean-hover);
+  opacity: 1;
+}
+
+[data-testid="now-playing-bar"] [data-testid="volume-bar"] {
+  width: 88px !important;
+  flex: 0 0 88px !important;
+  margin: 0 4px;
+}
+
+/*  ========================== ENTITY PAGES ========================== */
+/* Album / playlist header: flat, small rounded art, red rounded play button. */
+
+.main-entityHeader-container {
+  background-image: none;
+}
+
+main > section > div[style*="background-color"],
+[data-testid="entity-header"] > div:not(.main-entityHeader-contentWrapper) {
+  background: none !important;
+}
+
+.main-entityHeader-shadow:not(img) {
+  display: none !important;
+}
+
+.main-entityHeader-imageContainerNew,
+.main-entityHeader-image {
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.main-entityHeader-title {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.main-entityHeader-title h1,
+.main-entityHeader-headerText h1 {
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1.1;
+}
+
+.main-entityHeader-pretitle,
+.main-entityHeader-metaDataText {
+  color: var(--spice-subtext);
+}
+
+.main-actionBar-ActionBarRow {
+  gap: 10px;
+}
+
+/* Apple red rounded-square play button */
+.main-actionBar-ActionBarRow button[class*="legacy-button-primary"],
+.main-actionBar-ActionBarRow button[data-encore-id="buttonPrimary"],
+.main-playButton-PlayButton button[data-encore-id="buttonPrimary"] {
+  background-color: var(--spice-button) !important;
+  color: #ffffff !important;
+  border-radius: 14px !important;
+  transition: background-color 120ms ease;
+}
+
+.main-actionBar-ActionBarRow button[class*="legacy-button-primary"]:hover,
+.main-actionBar-ActionBarRow button[data-encore-id="buttonPrimary"]:hover,
+.main-playButton-PlayButton button[data-encore-id="buttonPrimary"]:hover {
+  background-color: var(--spice-button-active) !important;
+  transform: none;
+}
+
+.main-actionBar-ActionBarRow button[class*="legacy-button-primary"] *,
+.main-actionBar-ActionBarRow button[data-encore-id="buttonPrimary"] *,
+.main-playButton-PlayButton button[data-encore-id="buttonPrimary"] * {
+  color: #ffffff !important;
+  fill: currentColor !important;
+}
+
+.main-actionBar-ActionBarRow button[class*="legacy-button-primary"] span,
+.main-actionBar-ActionBarRow button[data-encore-id="buttonPrimary"] span,
+.main-playButton-PlayButton button[data-encore-id="buttonPrimary"] span {
+  background-color: transparent !important;
+}
+
+/* shuffle etc: quiet gray circles */
+.main-actionBar-ActionBarRow button[class*="legacy-button-tertiary"],
+.main-actionBar-ActionBarRow button[data-encore-id="buttonTertiary"] {
+  border-radius: 50% !important;
+  color: var(--spice-subtext);
+}
+
+.main-actionBar-ActionBarRow button[class*="legacy-button-tertiary"]:hover,
+.main-actionBar-ActionBarRow button[data-encore-id="buttonTertiary"]:hover {
+  color: var(--spice-text);
+}
+
+/*  ========================== TRACK LISTS ========================== */
+/* Apple rows: compact, hairline feel, red title on the playing track.
+   Live 1.3.13 DOM: .main-trackList-trackList (grid, inline --row-height),
+   .main-trackList-trackListHeaderRow (column header row),
+   .main-trackList-trackListRow (track row), img.main-trackList-rowImage. */
+
+.main-trackList-trackList {
+  --row-height: 40px !important;
+  --index-column-width: 16px !important;
+}
+
+[role="grid"] .main-trackList-trackListRow,
+.main-trackList-trackListRowGrid {
+  min-height: 40px;
+  border-radius: 6px;
+  transition: background-color 120ms ease;
+}
+
+[role="grid"] .main-trackList-trackListRow:hover {
+  background-color: var(--lean-hover);
+}
+
+/* Apple album pages have no column header row - just the list */
+.main-trackList-trackListHeaderRow {
+  display: none !important;
+}
+
+.main-trackList-trackListRow img,
+img.main-trackList-rowImage {
+  border-radius: 4px;
+}
+
+.main-trackList-rowTitle,
+.main-trackList-rowSectionStart [class*="trackList-rowTitle"],
+[class*="trackList-rowMainContentTitle"] {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+[class*="trackList-duration"],
+[class*="trackList-rowDuration"],
+.main-trackList-rowSectionEnd time,
+[class*="duration"] [data-encore-id="text"] {
+  font-variant-numeric: tabular-nums;
+  color: var(--spice-subtext);
+  font-size: 13px;
+}
+
+/* the playing track's title goes Apple red */
+[role="grid"] [role="row"]:has([class*="playingIcon"]) [class*="rowTitle"],
+[role="grid"] [role="row"]:has(svg[class*="playing"]) [class*="rowTitle"],
+[role="grid"] [role="row"]:has([class*="playingIcon"]) [class*="rowMainContentTitle"],
+[role="grid"] [role="row"]:has(svg[class*="playing"]) [class*="rowMainContentTitle"],
+[role="grid"] [role="row"]:has([class*="playingIcon"]) [data-encore-id="text"],
+[role="grid"] [role="row"]:has(svg[class*="playing"]) [data-encore-id="text"] {
+  color: var(--spice-button);
+}
+
+/*  ======================= SIDEBAR (library list) ======================= */
+/* Apple's sidebar: narrow column, small-caps section header, compact
+   rows with a small square thumbnail + single-line label, red selected
+   label. Live 1.3.13 DOM: li[role="row"] > [data-encore-id="card"] with
+   .main-cardImage-imageWrapper art and [id^="card-title-"] text. */
+
+.main-yourLibraryX-header {
+  padding: 6px 12px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--spice-subtext);
+}
+
+.main-yourLibraryX-header button {
+  border-radius: 6px;
+}
+
+/* filter chips -> not part of Apple's sidebar; gone */
+.main-yourLibraryX-filterArea {
+  display: none !important;
+}
+
+/* grid view: single column of horizontal compact rows */
+.main-yourLibraryX-libraryRootlist .main-gridContainer-gridContainer,
+#Desktop_LeftSidebar_Id .main-gridContainer-gridContainer {
+  --min-column-width: 100% !important;
+  grid-template-columns: 1fr !important;
+  grid-auto-rows: min-content !important;
+  gap: 2px !important;
+  padding: 2px 6px;
+}
+
+#Desktop_LeftSidebar_Id li[role="row"] {
+  padding: 0 !important;
+  min-height: 0 !important;
+}
+
+#Desktop_LeftSidebar_Id li[role="row"] [role="gridcell"] {
+  padding: 0;
+}
+
+/* Encore stamps the card as display:grid; force the Apple row layout.
+   display and height need !important to beat the xpui-snapshot.css rules
+   that load after user.css. */
+#Desktop_LeftSidebar_Id [data-encore-id="card"] {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  min-height: 0 !important;
+  height: 44px !important;
+  padding: 4px 10px !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transition: background-color 120ms ease;
+}
+
+#Desktop_LeftSidebar_Id [data-encore-id="card"]:hover {
+  background: var(--lean-hover) !important;
+}
+
+/* the card's media wrapper: image + text side by side */
+#Desktop_LeftSidebar_Id [data-encore-id="card"] > div:last-child,
+#Desktop_LeftSidebar_Id [data-encore-id="card"] [class*="cardImage"] {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+#Desktop_LeftSidebar_Id .main-cardImage-imageWrapper {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 4px;
+  overflow: hidden;
+  flex: 0 0 36px !important;
+}
+
+#Desktop_LeftSidebar_Id .main-cardImage-imageWrapper img {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 4px;
+}
+
+#Desktop_LeftSidebar_Id [id^="card-title-"] {
+  font-size: 13.5px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#Desktop_LeftSidebar_Id [id^="card-subtitle-"] {
+  display: none !important;
+}
+
+/* selected library row: Apple's white pill with red label */
+#Desktop_LeftSidebar_Id li[role="row"][aria-selected="true"] [data-encore-id="card"] {
+  background-color: #fcfcfd !important;
+}
+
+#Desktop_LeftSidebar_Id li[role="row"][aria-selected="true"] [id^="card-title-"] {
+  color: var(--spice-button);
+}
+
+/* hover play overlay on library art: not part of Apple's sidebar */
+#Desktop_LeftSidebar_Id [data-encore-id="card"] [class*="playButton"],
+#Desktop_LeftSidebar_Id [data-encore-id="card"] [class*="card-play"],
+#Desktop_LeftSidebar_Id .main-cardImage-imageWrapper button {
+  display: none !important;
+}
+
+/* list view rows (when the user switches off the grid view): same shape */
+#Desktop_LeftSidebar_Id li[role="row"] [data-encore-id="listRow"] {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  min-height: 38px !important;
+  height: 38px !important;
+  border-radius: 6px;
+}
+
+#Desktop_LeftSidebar_Id li[role="row"] [data-encore-id="listRow"]:hover {
+  background-color: var(--lean-hover) !important;
+}
+
+#Desktop_LeftSidebar_Id [data-encore-id="listRow"] img {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 4px;
+}
+
+/*  ============================ HOME SHELVES ============================ */
+/* Flat editorial tiles: artwork carries the page, no card frames.
+   Live 1.3.13 DOM: section.main-gridContainer-home >
+   .main-gridContainer-homepageContent and
+   .main-gridContainer-homeRegularDensityCarouselShelf, cards
+   [data-encore-id="card"] with .main-card-imageContainer art. */
+
+.main-home-homeHeader,
+[class*="home-homeHeader"],
+.main-gridContainer-home [class*="homeHeader"] {
+  background-color: transparent !important;
+  background-image: none !important;
+  background: transparent !important;
+}
+
+/* "Listen Now" editorial title */
+.main-gridContainer-homepageContent::before {
+  content: "Listen Now";
+  display: block;
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--spice-text);
+  padding: 10px 0 18px;
+}
+
+.main-gridContainer-home h2,
+[class*="CarouselShelf"] h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--spice-text);
+}
+
+.main-gridContainer-home [class*="CarouselShelf"] {
+  margin-block: 22px 30px;
+}
+
+.main-gridContainer-home [data-encore-id="card"] {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  border-radius: 8px;
+  transition: background-color 120ms ease;
+}
+
+.main-gridContainer-home [data-encore-id="card"]:hover {
+  background: var(--lean-hover) !important;
+}
+
+.main-gridContainer-home .main-card-imageContainer img,
+.main-gridContainer-home .main-cardImage-imageWrapper img {
+  border-radius: 8px;
+}
+
+.main-gridContainer-home [id^="card-title-"] {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--spice-text);
+}
+
+.main-gridContainer-home [id^="card-subtitle-"] {
+  font-size: 13px;
+  color: var(--spice-subtext);
+}
+
+/* Apple red "Show all" / shelf header links */
+.main-gridContainer-home a[href*="/recents"],
+.main-gridContainer-home a[class*="seeAll"],
+.main-gridContainer-home a[class*="SeeAll"],
+.main-gridContainer-home [class*="shelf"] a:has(span) {
+  color: var(--spice-button);
+  font-weight: 600;
+}
+
+/* recommendation carousels have no colored backdrops on the light canvas */
+[class*="CarouselShelf"] [style*="background-color"] {
+  background-color: transparent !important;
+}
+
+[class*="CarouselShelf"] [style*="background-image"] {
+  background-image: none !important;
+}
+
+/*  ====================== NOW PLAYING / LYRICS PANEL ====================== */
+/* The right panel can be opened by the user (lyrics/queue); keep it light
+   and Apple-clean when it is. Spotify paints the lyrics section with an
+   art-derived dark red background and white text - neutralize it. */
+
+.main-nowPlayingView-panel {
+  background-color: var(--spice-sidebar) !important;
+  border-left: 1px solid var(--lean-border);
+}
+
+/* the lyrics/now-playing layers paint art-derived dark backgrounds via
+   build-stamped divs with no stable hook - neutralize them all (art is img).
+   In 1.3.x the lyrics view lives directly in the right sidebar, NOT inside
+   .main-nowPlayingView-panel, so blanket both. */
+.main-nowPlayingView-panel div,
+.Root__right-sidebar div {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* fullscreen lyrics (cinema): Spotify paints it with an art-derived dark
+   wash and white text. Apple-style: light canvas, dark text. */
+.Root__cinema-view {
+  background-color: var(--spice-main) !important;
+}
+
+.Root__cinema-view div {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+[data-testid="cover-art-slot"] {
+  background-color: var(--spice-misc) !important;
+}
+
+[data-testid="lyrics-npv-section"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  --lyrics-color-active: var(--spice-text) !important;
+  --lyrics-color-inactive: var(--spice-subtext) !important;
+}
+
+.view-homeShortcutsGrid-shortcut {
+  border: none;
+  border-radius: 8px;
+  background-color: transparent;
+  transition: background-color 140ms ease;
+}
+
+.view-homeShortcutsGrid-shortcut:hover {
+  background-color: var(--lean-hover);
+  transform: none;
+}
+
+.view-homeShortcutsGrid-imageContainer,
+.view-homeShortcutsGrid-imageWrapper {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/*  ============================ MENUS / MODALS ============================ */
+
+.main-contextMenu-menu,
+[role="menu"] {
+  border: 1px solid var(--lean-border);
+  border-radius: 10px;
+  background-color: var(--spice-card);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+}
+
+.main-contextMenu-menuItemButton,
+[role="menuitem"] {
+  border-radius: 6px;
+}
+
+.main-genericButton-button {
+  border-radius: 6px;
+}
+
+/*  ====================== LEAN TOGGLE (lean-ui.js) ====================== */
+
 .lean-topbar-button {
   display: inline-flex;
   position: relative;
@@ -231,211 +1047,6 @@ body {
   opacity: 0.7;
 }
 
-/*  ========================== ENTITY PAGES ========================== */
-
-.main-entityHeader-container {
-  background-image: linear-gradient(180deg, rgba(94, 231, 160, 0.06), transparent 72%);
-}
-
-/* Spotify paints the artwork's dominant colour as an absolutely positioned
-   wash over the top of the page, with the hex in an inline style. Its class is
-   build-stamped, so match on structure + the inline marker instead:
-     - on playlist pages the wash is a direct child of <section data-testid=…page>
-     - on artist pages it lives inside the entity header
-   The real content lives in .main-entityHeader-contentWrapper. */
-main > section > div[style*="background-color"],
-[data-testid="entity-header"] > div:not(.main-entityHeader-contentWrapper) {
-  background: none !important;
-}
-
-/* No vignette, no scroll sentinel. */
-.main-entityHeader-shadow,
-.main-entityHeader-topbarSentinel {
-  display: none !important;
-}
-
-.main-entityHeader-title {
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
-
-/* Stock sizes the entity title off the viewport, which produces a 90px
-   headline in a narrow window. Cap it so the page reads as a list, not a poster. */
-.main-entityHeader-title h1,
-.main-entityHeader-headerText h1 {
-  font-size: clamp(2rem, 4.5vw, 3.25rem);
-  line-height: 1.06;
-}
-
-.main-entityHeader-pretitle,
-.main-entityHeader-metaDataText {
-  color: var(--spice-subtext);
-}
-
-.main-entityHeader-imageContainerNew,
-.main-entityHeader-image {
-  border-radius: var(--lean-radius);
-  overflow: hidden;
-}
-
-.main-actionBar-ActionBarRow {
-  gap: 8px;
-}
-
-/* Play/pause pill: flat accent, no gradient, no glow. */
-.main-actionBar-ActionBarRow button[class*="legacy-button-primary"] {
-  background-color: var(--spice-button);
-  color: #050706;
-  border-radius: 999px;
-  transition: transform 100ms ease, background-color 120ms ease;
-}
-
-.main-actionBar-ActionBarRow button[class*="legacy-button-primary"]:hover {
-  background-color: var(--spice-button-active);
-  transform: scale(1.02);
-}
-
-/*  ============================== CARDS ============================== */
-/* Encore cards: e-10860-card__main, e-10860-card-title, legacy-box.       */
-
-[class*="card__main"] {
-  border-radius: var(--lean-radius);
-}
-
-[class*="card-title"] {
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-[class*="legacy-box--interactive"] {
-  border-radius: var(--lean-radius-sm);
-  transition: background-color 120ms ease;
-}
-
-/* Home shortcut grid (pinned items, top of Home). */
-.view-homeShortcutsGrid-shortcut {
-  border-radius: var(--lean-radius-sm);
-  transition: background-color 120ms ease;
-}
-
-.view-homeShortcutsGrid-shortcut:hover {
-  background-color: var(--lean-hover);
-}
-
-/* Shelf headings: smaller, quieter. */
-[data-testid="component-shelf"] h2 {
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-/*  ============================== LISTS ============================== */
-/* Track tables are Encore list rows inside a role="grid" with aria-rowcount. */
-
-[role="grid"] [class*="legacy-list-row"] {
-  border-radius: var(--lean-radius-sm);
-}
-
-[class*="legacy-list-row__row-button"] {
-  border-radius: var(--lean-radius-sm);
-}
-
-/* Library rows in the left sidebar. */
-#Desktop_LeftSidebar_Id [role="grid"] [role="row"] {
-  border-radius: var(--lean-radius-sm);
-}
-
-#Desktop_LeftSidebar_Id [role="grid"] [role="row"]:hover {
-  background-color: var(--lean-hover);
-}
-
-#Desktop_LeftSidebar_Id [role="grid"] [aria-selected="true"] {
-  background-color: var(--spice-selected-row) !important;
-}
-
-.main-yourLibraryX-header {
-  padding-top: 2px;
-}
-
-/*  ========================== NOW PLAYING ========================== */
-
-[data-testid="now-playing-bar"] {
-  background-color: var(--spice-player);
-  border-top: 1px solid var(--lean-border);
-}
-
-.main-nowPlayingBar-nowPlayingBar {
-  padding-inline: 8px;
-}
-
-.main-nowPlayingBar-left {
-  min-width: 180px;
-}
-
-[data-testid="cover-art-container"],
-[data-testid="cover-art-button"] {
-  border-radius: var(--lean-radius-sm);
-  overflow: hidden;
-}
-
-[data-testid="now-playing-widget-v2"] a {
-  border-radius: var(--lean-radius-sm);
-}
-
-/*  ============================ CONTROLS ============================ */
-
-[data-testid="progress-bar-background"],
-.x-progressBar-progressBarBg {
-  background-color: rgba(255, 255, 255, 0.12) !important;
-  border-radius: 999px;
-}
-
-.x-progressBar-fillColor,
-.x-progressBar-progressFillColor {
-  background-color: var(--spice-button) !important;
-  border-radius: 999px;
-}
-
-[data-testid="progress-bar-handle"] {
-  background-color: var(--spice-text) !important;
-  border-radius: 999px;
-  opacity: 0;
-  transition: opacity 120ms ease;
-}
-
-[data-testid="progress-bar"]:hover [data-testid="progress-bar-handle"],
-[data-testid="volume-bar"]:hover [data-testid="progress-bar-handle"] {
-  opacity: 1;
-}
-
-[data-testid="volume-bar"] {
-  border-radius: 999px;
-}
-
-[data-testid="playback-position"],
-[data-testid="playback-duration"] {
-  font-variant-numeric: tabular-nums;
-  color: var(--spice-subtext);
-}
-
-/*  ======================== MENUS / MODALS ======================== */
-
-.main-contextMenu-menu,
-[role="menu"] {
-  border: 1px solid var(--lean-border);
-  border-radius: var(--lean-radius);
-  background-color: #121715;
-}
-
-.main-contextMenu-menuItemButton,
-[role="menuitem"] {
-  border-radius: var(--lean-radius-sm);
-}
-
-.main-genericButton-button {
-  border-radius: var(--lean-radius-sm);
-}
-
 /*  ============================== DEBLOAT ============================== */
 /*  Enabled unless lean-ui.js sets data-lean="0".
     Each rule removes a surface, not just a colour.                        */
@@ -451,9 +1062,28 @@ main > section > div[style*="background-color"],
   display: none !important;
 }
 
-/* Home: keep the pinned shortcuts and your own history, drop the
-   recommendation carousels. "/recents" is a locale-independent hook.       */
-:root:not([data-lean="0"]) [data-testid="home-page"] [data-testid="component-shelf"]:not(:has(a[href="/recents"])) {
+/* Apple's Listen Now has no shortcut tile grid - it's an editorial page.
+   The user's own playlists live in the sidebar. */
+:root:not([data-lean="0"]) [data-testid="home-page"] [class*="homeShortcutsGrid"],
+:root:not([data-lean="0"]) [class*="view-homeShortcutsGrid"] {
+  display: none !important;
+}
+
+/* Home: keep the Recents carousel, drop the recommendation carousels.
+   Live 1.3.13 DOM: every shelf is .main-gridContainer-homeRegularDensity-
+   CarouselShelf; the Recents one is identified by its /recents show-all
+   link (locale-independent). */
+:root:not([data-lean="0"]) .main-gridContainer-homeRegularDensityCarouselShelf:not(:has(a[href*="/recents"])) {
+  display: none !important;
+}
+
+/* Home: no content-type chips row - Apple's Listen Now has none. */
+:root:not([data-lean="0"]) [data-testid="home-page"] [role="tablist"] {
+  display: none !important;
+}
+
+/* Home: the All/Music filter chip row (Home Filters) is also gone. */
+:root:not([data-lean="0"]) [aria-label="Home Filters"] {
   display: none !important;
 }
 
@@ -476,4 +1106,405 @@ main > section > div[style*="background-color"],
 :root:not([data-lean="0"]) [role="checkbox"][aria-label="Audiobooks"],
 :root:not([data-lean="0"]) [role="checkbox"][aria-label="Episodes"] {
   display: none !important;
+}
+
+/*  ============================ RESPONSIVE ============================ */
+
+/* narrow windows: shrink the transport so it never reaches the left search */
+@media (max-width: 1100px) {
+  [data-testid="now-playing-bar"] [data-testid="volume-bar"] {
+    width: 56px !important;
+    flex-basis: 56px !important;
+  }
+  [data-testid="now-playing-bar"] button[aria-label*="Connect to a device"] {
+    display: none !important;
+  }
+}
+
+@media (max-width: 950px) {
+  [data-testid="now-playing-bar"] [data-testid="volume-bar"],
+  [data-testid="now-playing-bar"] [data-testid="lyrics-button"] {
+    display: none !important;
+  }
+  .main-globalNav-searchSection {
+    width: 150px;
+    left: 92px;
+  }
+  [data-testid="now-playing-bar"] {
+    max-width: 80vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-homeShortcutsGrid-shortcut,
+  .lean-topbar-button {
+    transition-duration: 0.01ms;
+  }
+}
+
+/*  ==================== APPLE MUSIC POLISH (LIVE PASS) ====================
+    Layered over the layout above after matching the running 1.3.13 client
+    side by side with Apple Music: SF-like system type, Apple-red playing
+    track, a quiet search field, tighter rows, a wrapped now-playing title
+    and Apple-style shelf headers. Verified live via CDP on 2026-12-14.
+    ---------------------------------------------------------------------- */
+
+:root {
+  --am-text: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --am-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+/* ---------- typography: SF-like system face everywhere ---------- */
+html,
+body,
+body * {
+  font-family: var(--am-text) !important;
+}
+body :is(h1, h2, h3, [class*="headline"], [class*="Headline"], .main-entityHeader-title,
+  .main-entityHeader-title *, .main-gridContainer-homepageContent::before, .main-shelf-title,
+  .main-yourLibraryX-header h1) {
+  font-family: var(--am-display) !important;
+}
+
+/* ---------- top-left nav: chevrons then search pill ---------- */
+.main-globalNav-historyButtonsContainer {
+  position: static !important;
+  padding-left: 10px !important;
+  z-index: 6;
+}
+.main-globalNav-historyButtonsSpacer { display: none !important; }
+.main-globalNav-historyButtonsWrapper {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  gap: 4px !important;
+  width: auto !important;
+}
+.main-globalNav-searchSection { left: 88px !important; z-index: 5; }
+.main-globalNav-searchInputWrapper {
+  position: relative !important;
+  height: 30px !important;
+  border-radius: 8px !important;
+  background-color: rgba(0, 0, 0, 0.05) !important;
+  border: 1px solid transparent !important;
+  overflow: hidden !important;
+}
+.main-globalNav-searchInputWrapper:focus-within {
+  background-color: #ffffff !important;
+  border-color: rgba(250, 45, 72, 0.4) !important;
+  box-shadow: 0 0 0 3px rgba(250, 45, 72, 0.14) !important;
+}
+/* Spotify paints this input white at 48px tall and it covers the gray pill */
+.main-globalNav-searchInputWrapper input {
+  height: 28px !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+  color: var(--spice-text) !important;
+  padding-left: 32px !important;
+}
+.main-globalNav-searchInputWrapper input::placeholder { color: transparent !important; }
+/* shrink Spotify's 24px magnifier and tuck it left */
+.main-globalNav-searchInputContainer .e-101111-form-input-icon__icon--leading { width: 32px !important; }
+.main-globalNav-searchInputContainer .e-101111-form-input-icon__icon--leading button {
+  width: 32px !important;
+  height: 30px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.main-globalNav-searchInputContainer .e-101111-form-input-icon__icon--leading svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+.main-globalNav-searchInputWrapper .main-globalNav-searchInputTextWrapper { display: none !important; }
+/* Apple wording instead of Spotify's long prompt */
+.main-globalNav-searchInputWrapper::after {
+  content: "Search";
+  position: absolute;
+  left: 32px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--am-text);
+  font-size: 13px;
+  color: var(--spice-subtext);
+  pointer-events: none;
+}
+.main-globalNav-searchInputWrapper:focus-within::after,
+.main-globalNav-searchInputWrapper:has(input:not(:placeholder-shown))::after { display: none; }
+
+/* ---------- entity header: Apple Music playlist / album page ----------
+   Spotify puts .main-entityHeader-shadow on the cover <img> too, so the
+   shadow rule above must not hide it (it is scoped to :not(img)).          */
+img.main-entityHeader-image { display: block !important; }
+.main-entityHeader-imageContainerNew,
+.main-entityHeader-imageContainerNew .main-entityHeader-image {
+  width: 220px !important;
+  height: 220px !important;
+}
+.main-entityHeader-imageContainerNew { border-radius: 8px !important; overflow: hidden !important; }
+.main-entityHeader-imageContainerNew img.main-entityHeader-image {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+/* compact top-bar title appears only after scrolling, like Apple */
+.main-entityHeader-topbarSentinel {
+  display: block !important;
+  height: 1px !important;
+  visibility: hidden !important;
+}
+.main-entityHeader-pretitle {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--spice-subtext) !important;
+}
+.main-entityHeader-title {
+  font-weight: 700 !important;
+  letter-spacing: -0.022em !important;
+}
+h1.encore-text-headline-large,
+.main-entityHeader-title h1,
+.main-entityHeader-headerText h1 {
+  font-family: var(--am-display) !important;
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem) !important;
+  line-height: 1.08 !important;
+  letter-spacing: -0.022em !important;
+  font-weight: 700 !important;
+}
+.main-entityHeader-metaData,
+.main-entityHeader-metaDataText {
+  font-size: 13px !important;
+}
+/* Spotify sets --text-subdued to white for coloured headers; ours is white */
+.main-entityHeader-metaData { --text-subdued: var(--spice-subtext) !important; }
+.main-entityHeader-metaData span { font-size: 13px !important; }
+.main-entityHeader-metaData a { color: var(--spice-subtext) !important; font-weight: 500 !important; }
+.main-entityHeader-metaData [class*="text-subdued"] { color: var(--spice-subtext) !important; }
+
+/* play button: solid Apple-red circle */
+.main-actionBar-ActionBarRow button[class*="legacy-button-primary"],
+.main-actionBar-ActionBarRow button[data-encore-id="buttonPrimary"],
+.main-playButton-PlayButton button[data-encore-id="buttonPrimary"] {
+  border-radius: 50% !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  padding: 0 !important;
+}
+
+/* Spotify paints a colour gradient under the action bar; Apple has none */
+[class*="actionBarBackground-background"] { display: none !important; }
+
+/* ---------- track list ---------- */
+.main-trackList-trackList { --row-height: 36px !important; }
+.main-trackList-trackListRow,
+.main-trackList-trackListRowGrid { min-height: 36px !important; height: 36px !important; }
+img.main-trackList-rowImage,
+.main-trackList-rowSectionStart > img {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 5px !important;
+}
+/* playing-track equalizer: small + Apple red instead of Spotify green */
+.main-trackList-rowMarker img[src*="equaliser"] {
+  width: 14px !important;
+  height: 14px !important;
+  filter: brightness(0) saturate(100%) invert(29%) sepia(93%) saturate(4010%) hue-rotate(337deg) brightness(102%) contrast(97%);
+}
+/* playing track title goes Apple red (like Music) */
+.main-trackList-trackListRow:has(img[src*="equaliser"]) [class*="rowMainContentTitle"] {
+  color: var(--spice-button) !important;
+}
+.main-trackList-rowTitle,
+.main-trackList-rowSectionStart [class*="trackList-rowTitle"],
+[class*="trackList-rowMainContentTitle"] { font-size: 13px !important; font-weight: 500 !important; }
+[class*="trackList-rowMainContentSubTitle"] { font-size: 12px !important; }
+
+/* column header row: small quiet uppercase labels with a hairline */
+.main-trackList-trackListHeaderRow {
+  display: grid !important;
+  min-height: 26px !important;
+  height: 26px !important;
+  align-items: center !important;
+  border-bottom: 1px solid var(--lean-border) !important;
+  margin-bottom: 4px !important;
+}
+.main-trackList-trackListHeaderRow [class*="text"],
+.main-trackList-trackListHeaderRow [data-encore-id="text"],
+.main-trackList-column {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+  color: var(--spice-subtext) !important;
+}
+.main-trackList-trackListHeaderRow [class*="divider"] { display: none !important; }
+
+/* ---------- sidebar: Apple "Library" ---------- */
+.main-yourLibraryX-header { padding: 2px 14px 2px !important; }
+.main-yourLibraryX-header h1 {
+  font-size: 0 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  line-height: 1 !important;
+}
+.main-yourLibraryX-header h1::after {
+  content: "Library";
+  font-family: var(--am-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--spice-text);
+}
+/* hide the "Recents" sort/view picker - Apple has no such row */
+.main-yourLibraryX-rootListHeader button[role="combobox"] { display: none !important; }
+
+#Desktop_LeftSidebar_Id .main-gridContainer-gridContainer {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 1px !important;
+  padding: 2px 8px !important;
+}
+#Desktop_LeftSidebar_Id li[role="row"] { min-width: 0 !important; max-width: 100% !important; }
+#Desktop_LeftSidebar_Id [data-encore-id="card"] {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 36px !important;
+  padding: 3px 6px !important;
+  gap: 9px !important;
+  border-radius: 6px !important;
+}
+#Desktop_LeftSidebar_Id [data-encore-id="card"] [class*="card__main"],
+#Desktop_LeftSidebar_Id [data-encore-id="card"] [class*="card__column"] {
+  min-width: 0 !important;
+  flex: 1 1 0 !important;
+  overflow: hidden;
+}
+#Desktop_LeftSidebar_Id [data-encore-id="card"] > div:has(> .main-cardImage-imageWrapper) {
+  flex: 0 0 30px !important;
+  width: 30px !important;
+}
+#Desktop_LeftSidebar_Id .main-cardImage-imageWrapper {
+  min-width: 30px !important;
+  width: 30px !important;
+  height: 30px !important;
+}
+#Desktop_LeftSidebar_Id .main-cardImage-imageWrapper img {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 5px !important;
+}
+#Desktop_LeftSidebar_Id [id^="card-title-"] {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  font-size: 13px !important;
+}
+/* the anchor ellipsizes, but the inner line-clamp span is what clips */
+#Desktop_LeftSidebar_Id [id^="card-title-"] > span {
+  display: block !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+/* library search: Apple puts a search field under the header */
+.main-yourLibraryX-libraryFilter {
+  padding: 0 8px !important;
+  margin: 0 0 4px !important;
+}
+.main-yourLibraryX-libraryFilter .x-filterBox-filterInputContainer { width: 100% !important; }
+.main-yourLibraryX-libraryFilter .x-filterBox-expandButton {
+  width: 100% !important;
+  height: 30px !important;
+  justify-content: flex-start !important;
+  padding: 0 9px !important;
+  gap: 8px !important;
+  border-radius: 8px !important;
+  background-color: rgba(0, 0, 0, 0.05) !important;
+}
+.main-yourLibraryX-libraryFilter .x-filterBox-expandButton::after {
+  content: "Search";
+  font-family: var(--am-text);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--spice-subtext);
+}
+
+/* ---------- right panel: quiet, flat ---------- */
+.main-nowPlayingView-headerTextWrapperWrapper { display: none !important; }
+.main-nowPlayingView-headerContainerV2 {
+  height: 40px !important;
+  padding: 6px 12px !important;
+  align-items: center;
+}
+.Root__right-sidebar section { background-color: transparent !important; border-radius: 0 !important; }
+/* now-playing title wraps to two lines instead of one clipped line */
+.Root__right-sidebar .main-trackInfo-name { display: block !important; }
+.Root__right-sidebar .main-trackInfo-name > a {
+  display: block !important;
+  width: 100% !important;
+  white-space: normal !important;
+}
+.Root__right-sidebar .main-trackInfo-name .encore-text-title-small {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden !important;
+  white-space: normal !important;
+  font-family: var(--am-text) !important;
+  font-size: 17px !important;
+  line-height: 1.3 !important;
+  letter-spacing: -0.01em !important;
+  font-weight: 700 !important;
+}
+
+/* ---------- Lean pill -> quiet dot ---------- */
+.lean-topbar-button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  justify-content: center;
+  border-color: transparent;
+}
+.lean-topbar-label { display: none; }
+
+/* ---------- Home ---------- */
+/* keep the editorial shelves (override the debloat rule that hides everything but Recents) */
+:root:not([data-lean="0"]) .main-gridContainer-homepageContent
+  .main-gridContainer-homeRegularDensityCarouselShelf[class]:not(:has(a[href*="/nothing"])) {
+  display: flex !important;
+}
+/* section titles are black, not red links */
+.main-gridContainer-home [class*="CarouselShelf"] a:has(h2),
+.main-gridContainer-home [class*="CarouselShelf"] a:has(h2) span,
+.main-gridContainer-home a[href*="/recents"]:has(h2) {
+  color: var(--spice-text) !important;
+  font-weight: 700 !important;
+}
+/* "Show all" links: small and gray, like Apple's section headers */
+.main-gridContainer-home a[href^="/section/"],
+.main-gridContainer-home a[href="/recents"] {
+  color: var(--spice-subtext) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+.main-gridContainer-home a[href^="/section/"]:hover,
+.main-gridContainer-home a[href="/recents"]:hover { color: var(--spice-button) !important; }
+.main-gridContainer-home h2,
+[class*="CarouselShelf"] h2 {
+  font-size: 1.375rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.022em !important;
+  color: var(--spice-text) !important;
+}
+
+/* ---------- top progress line: softer unfilled track ---------- */
+.playback-progressbar .x-progressBar-progressBarTrack {
+  background-color: rgba(0, 0, 0, 0.08) !important;
 }
